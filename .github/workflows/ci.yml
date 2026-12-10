@@ -5,6 +5,15 @@ on:
   pull_request:
 
 jobs:
+  workflows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint GitHub workflow files
+        uses: docker://rhysd/actionlint:1.7.7
+        with:
+          args: -color
+
   bun:
     runs-on: ubuntu-latest
     steps:
@@ -34,7 +43,10 @@ jobs:
           node-version: 22
       - run: bun install --frozen-lockfile
       - run: bun run build
-      - run: echo "mail jana@example.com" | BLINDER_DB=:memory: node dist/cli.js anonymize
+      - name: Smoke-test the CLI on Node
+        run: |
+          out=$(echo "mail jana@example.com" | BLINDER_DB=:memory: node dist/cli.js anonymize)
+          test "$out" = "mail [[EMAIL_1]]"
 
   gliner:
     runs-on: ubuntu-latest
