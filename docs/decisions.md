@@ -4,7 +4,7 @@ Why Vieta looks the way it does. Newest first; change a decision by adding a dat
 
 ## 2026-12-10: Logo: the red bar alone, for now
 
-The mark is just the red bar: tilted 6°, both ends cut parallel, `#E10600`. The wordmark is the bar next to "vieta" (Poppins Bold, as paths). The classical bust with the bar across its eyes stays in `assets/logo/logo*.svg` but is shelved for now. `assets/logo/build.py` generates the SVGs, `render.mjs` the PNGs and `preview.png`.
+The logo is just the red bar: tilted 6°, both ends cut parallel, `#E10600`, used on its own next to the name in plain text. A wordmark (the bar next to "vieta" in Poppins Bold with a red vaporwave glitch) exists in `assets/logo/wordmark*.svg` but is not used for now. The classical bust with the bar across its eyes stays in `assets/logo/logo*.svg` but is shelved for now. `assets/logo/build.py` generates the SVGs, `render.mjs` the PNGs and `preview.png`.
 
 ## 2026-12-10: Renamed to Vieta
 

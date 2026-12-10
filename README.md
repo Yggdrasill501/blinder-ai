@@ -1,9 +1,4 @@
-<h1>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/logo/wordmark-dark.svg">
-    <img src="assets/logo/wordmark.svg" alt="Vieta" height="72">
-  </picture>
-</h1>
+<h1><img src="assets/logo/mark.svg" alt="" height="44" align="absmiddle"> Vieta</h1>
 
 **Let AI agents work on your data without seeing who it is about.**
 
