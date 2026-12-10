@@ -1,19 +1,18 @@
-FROM node:22-slim AS build
+FROM oven/bun:1.4.5 AS build
 WORKDIR /app
-COPY package.json package-lock.json tsconfig.json tsconfig.build.json ./
-RUN npm ci
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile
+COPY tsconfig.json ./
 COPY src ./src
-RUN npm run build && npm prune --omit=dev
+RUN bun build src/cli.ts --compile --minify --outfile /app/blinder
 
-FROM node:22-slim
-ENV NODE_ENV=production HOST=0.0.0.0 PORT=8787 BLINDER_DB=/data/blinder.db
-WORKDIR /app
-COPY --from=build /app/node_modules ./node_modules
-COPY --from=build /app/dist ./dist
-COPY package.json LICENSE ./
-RUN mkdir -p /data && chown node:node /data
-USER node
+# The compiled binary needs only glibc: no Bun, no Node, no node_modules in the final image.
+FROM debian:bookworm-slim
+ENV HOST=0.0.0.0 PORT=8787 BLINDER_DB=/data/blinder.db
+COPY --from=build /app/blinder /usr/local/bin/blinder
+RUN useradd --system --create-home blinder && mkdir -p /data && chown blinder /data
+USER blinder
 VOLUME /data
 EXPOSE 8787
-ENTRYPOINT ["node", "dist/cli.js"]
+ENTRYPOINT ["blinder"]
 CMD ["serve"]

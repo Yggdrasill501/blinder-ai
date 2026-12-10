@@ -22,20 +22,27 @@ Born at the Cursor hackathon in Prague (December 2026) as the privacy layer of a
 
 ## Quick start
 
-Needs Node 22.13 or newer.
+Blinder ships as one self-contained binary (built with [Bun](https://bun.sh)); nothing else to install.
+
+| Install | Command |
+| --- | --- |
+| Homebrew | `brew install yggdrasill501/blinder/blinder` |
+| Docker | `docker run -p 8787:8787 -v blinder:/data ghcr.io/yggdrasill501/blinder` |
+| Binary | Download from [Releases](https://github.com/Yggdrasill501/blinder/releases) (macOS, Linux, Windows) |
+| npm (library, MCP) | `npm install blinder-ai` · `npx blinder-ai mcp` |
+| From source | `bun install && bun run compile` → `dist/bin/blinder` |
+
+Homebrew, Docker, binaries and npm go live with the first tagged release; until then, build from source.
 
 ```sh
-git clone https://github.com/Yggdrasill501/blinder && cd blinder
-npm install && npm run build
-
-echo "Mail jana@firma.cz or call +420 603 123 456" | node dist/cli.js anonymize
+echo "Mail jana@firma.cz or call +420 603 123 456" | blinder anonymize
 # Mail [[EMAIL_1]] or call [[PHONE_1]]
 
-echo "Call [[PHONE_1]] tomorrow" | node dist/cli.js deanonymize
+echo "Call [[PHONE_1]] tomorrow" | blinder deanonymize
 # Call +420 603 123 456 tomorrow
 ```
 
-The vault lives in `./blinder.db` (set `BLINDER_DB`). The npm package (`blinder-ai`) is coming.
+The vault lives in `./blinder.db` (set `BLINDER_DB`).
 
 > Out of the box only the regex detector runs: emails, phones, IBANs, card numbers and IP addresses. **Names, places and addresses need a model detector**, see [Detectors](#detectors).
 
@@ -44,7 +51,7 @@ The vault lives in `./blinder.db` (set `BLINDER_DB`). The npm package (`blinder-
 The easiest way in: your app keeps its SDK and its API key and only changes the base URL.
 
 ```sh
-BLINDER_UPSTREAM_URL=https://api.openai.com/v1 node dist/cli.js serve
+BLINDER_UPSTREAM_URL=https://api.openai.com/v1 blinder serve
 ```
 
 ```python
@@ -63,15 +70,15 @@ Any OpenAI-compatible upstream works: OpenAI, OpenRouter, Groq, Together, xAI, M
 {
   "mcpServers": {
     "blinder": {
-      "command": "node",
-      "args": ["/absolute/path/to/blinder/dist/cli.js", "mcp"],
+      "command": "blinder",
+      "args": ["mcp"],
       "env": { "BLINDER_DB": "/absolute/path/to/blinder.db" }
     }
   }
 }
 ```
 
-Tools: `anonymize` and `check`. There is deliberately no reveal tool, because an agent that can reveal can see everything. Add `--allow-reveal` only for an agent that is itself inside your trust boundary.
+Without Homebrew, use `npx blinder-ai mcp` or the full path to the binary. Tools: `anonymize` and `check`. There is deliberately no reveal tool, because an agent that can reveal can see everything. Add `--allow-reveal` only for an agent that is itself inside your trust boundary.
 
 Setting it up with Claude Code, Cursor or another coding agent? Point it at [AGENTS.md](AGENTS.md).
 
@@ -105,7 +112,7 @@ Detectors see raw text, so they always run on your side.
 | `gliner` | Names, places, addresses, IDs, dates of birth, any label you name | The sidecar in `detector-gliner/` (Python, runs on CPU) |
 | `llm` | All of the above in messy or multilingual text | Any OpenAI-compatible local server (Ollama, vLLM, LM Studio) |
 
-Combine them: `BLINDER_DETECTORS=regex,gliner,llm`. Which models work, and how well, is tracked in [docs/models.md](docs/models.md).
+Combine them: `BLINDER_DETECTORS=regex,gliner,llm`. Which models work, and how well, is tracked in [docs/models.md](docs/models.md). Why things are built this way: [docs/decisions.md](docs/decisions.md).
 
 Everything with GLiNER, on one machine:
 
@@ -165,9 +172,10 @@ Please read this before trusting it with real data.
 ## Development
 
 ```sh
-npm install
-npm test            # node:test, no network needed
-npm run typecheck
+bun install
+bun test            # no network needed; `bun run test:node` runs the same suite on Node
+bun run typecheck
+bun run compile     # single binary in dist/bin/blinder
 cd detector-gliner && pip install fastapi pydantic pytest httpx && python -m pytest
 ```
 

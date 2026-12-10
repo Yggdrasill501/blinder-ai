@@ -6,7 +6,7 @@ You are adding Blinder to a project so that an AI model never sees real personal
 
 - **The app already calls an OpenAI-compatible API** (OpenAI SDK, LangChain, Vercel AI SDK, LiteLLM, etc.): use the proxy. Change only the base URL. This is the default; prefer it.
 - **An agent uses MCP tools** (Claude Code, Cursor, Claude Desktop): add the MCP server.
-- **Fine-grained control in a Node/TypeScript codebase**: use the library.
+- **Fine-grained control in a TypeScript codebase** (Bun or Node): use the library, `npm install blinder-ai`.
 
 ## 2. Choose detectors
 
@@ -21,8 +21,8 @@ Never point a detector at a third-party hosted model: the detector sees raw data
 
 ```sh
 docker compose up -d
-# or, from a clone (npm install && npm run build):
-BLINDER_UPSTREAM_URL=https://api.openai.com/v1 node dist/cli.js serve
+# or with the binary (brew install yggdrasill501/blinder/blinder):
+BLINDER_UPSTREAM_URL=https://api.openai.com/v1 blinder serve
 ```
 
 Then in the app, set the client's base URL to `http://localhost:8787/v1` and keep its API key; Blinder passes `Authorization` through to the upstream. If `BLINDER_API_KEY` is set, also send it as the `x-blinder-key` header.
@@ -33,14 +33,14 @@ TypeScript: `new OpenAI({ baseURL: "http://localhost:8787/v1", defaultHeaders: {
 ## 4. MCP setup
 
 ```json
-{ "mcpServers": { "blinder": { "command": "node", "args": ["/absolute/path/to/blinder/dist/cli.js", "mcp"], "env": { "BLINDER_DB": "/absolute/path/blinder.db" } } } }
+{ "mcpServers": { "blinder": { "command": "blinder", "args": ["mcp"], "env": { "BLINDER_DB": "/absolute/path/blinder.db" } } } }
 ```
 
 Do not add `--allow-reveal` unless the user explicitly asks and understands the agent will then be able to see real values.
 
 ## 5. Verify
 
-Send one request that contains a fake email and name through the integration, then confirm with `node dist/cli.js check` (or `POST /v1/check`) that the upstream logs or responses contain only tokens. Tell the user which personal-data types are and aren't covered by the detectors they chose.
+Send one request that contains a fake email and name through the integration, then confirm with `blinder check` (or `POST /v1/check`) that the upstream logs or responses contain only tokens. Tell the user which personal-data types are and aren't covered by the detectors they chose.
 
 ## Rules
 
