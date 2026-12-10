@@ -12,7 +12,7 @@ const require = createRequire(import.meta.url);
 export class SqliteStore implements VaultStore {
   private db: DatabaseSync;
 
-  constructor(path = "blinder.db") {
+  constructor(path = "vieta.db") {
     const { DatabaseSync } = require("node:sqlite") as typeof import("node:sqlite");
     this.db = new DatabaseSync(path);
     this.db.exec(`

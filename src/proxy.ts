@@ -1,4 +1,4 @@
-import type { Blinder } from "./blinder.js";
+import type { Vieta } from "./vieta.js";
 
 /**
  * OpenAI-compatible proxy pieces. The caller is the trusted side (your app): requests are
@@ -20,28 +20,28 @@ interface ChatMessage {
   [k: string]: Json | undefined | { function?: { arguments?: string } }[];
 }
 
-async function anonymizeJsonLeaves(blinder: Blinder, value: Json): Promise<Json> {
-  if (typeof value === "string") return (await blinder.anonymize(value)).text;
-  if (Array.isArray(value)) return Promise.all(value.map((v) => anonymizeJsonLeaves(blinder, v)));
+async function anonymizeJsonLeaves(vieta: Vieta, value: Json): Promise<Json> {
+  if (typeof value === "string") return (await vieta.anonymize(value)).text;
+  if (Array.isArray(value)) return Promise.all(value.map((v) => anonymizeJsonLeaves(vieta, v)));
   if (value && typeof value === "object") {
     const out: { [k: string]: Json } = {};
-    for (const [k, v] of Object.entries(value)) out[k] = await anonymizeJsonLeaves(blinder, v);
+    for (const [k, v] of Object.entries(value)) out[k] = await anonymizeJsonLeaves(vieta, v);
     return out;
   }
   return value;
 }
 
-async function anonymizeArguments(blinder: Blinder, args: string): Promise<string> {
+async function anonymizeArguments(vieta: Vieta, args: string): Promise<string> {
   try {
-    return JSON.stringify(await anonymizeJsonLeaves(blinder, JSON.parse(args) as Json));
+    return JSON.stringify(await anonymizeJsonLeaves(vieta, JSON.parse(args) as Json));
   } catch {
-    return (await blinder.anonymize(args)).text;
+    return (await vieta.anonymize(args)).text;
   }
 }
 
 /** Anonymises every message's text, text parts and tool-call arguments; adds the placeholder hint. */
 export async function anonymizeChatRequest(
-  blinder: Blinder,
+  vieta: Vieta,
   body: Record<string, unknown>,
   options: { systemHint?: boolean } = {},
 ): Promise<Record<string, unknown>> {
@@ -50,12 +50,12 @@ export async function anonymizeChatRequest(
   for (const m of messages) {
     const copy: ChatMessage = { ...m };
     if (typeof m.content === "string") {
-      copy.content = (await blinder.anonymize(m.content)).text;
+      copy.content = (await vieta.anonymize(m.content)).text;
     } else if (Array.isArray(m.content)) {
       copy.content = await Promise.all(
         m.content.map(async (part) => {
           if (part && typeof part === "object" && !Array.isArray(part) && typeof part.text === "string") {
-            return { ...part, text: (await blinder.anonymize(part.text)).text };
+            return { ...part, text: (await vieta.anonymize(part.text)).text };
           }
           return part;
         }),
@@ -65,7 +65,7 @@ export async function anonymizeChatRequest(
       copy.tool_calls = await Promise.all(
         m.tool_calls.map(async (tc) =>
           typeof tc?.function?.arguments === "string"
-            ? { ...tc, function: { ...tc.function, arguments: await anonymizeArguments(blinder, tc.function.arguments) } }
+            ? { ...tc, function: { ...tc.function, arguments: await anonymizeArguments(vieta, tc.function.arguments) } }
             : tc,
         ),
       );
@@ -85,7 +85,7 @@ export async function anonymizeChatRequest(
 
 /** Puts real values back into a non-streaming chat completion. */
 export async function deanonymizeChatResponse(
-  blinder: Blinder,
+  vieta: Vieta,
   json: Record<string, unknown>,
 ): Promise<Record<string, unknown>> {
   const choices = Array.isArray(json.choices) ? json.choices : [];
@@ -94,7 +94,7 @@ export async function deanonymizeChatResponse(
       const msg = c?.message;
       if (!msg) return c;
       const copy: ChatMessage = { ...msg };
-      if (typeof msg.content === "string") copy.content = await blinder.deanonymize(msg.content);
+      if (typeof msg.content === "string") copy.content = await vieta.deanonymize(msg.content);
       if (Array.isArray(msg.tool_calls)) {
         copy.tool_calls = await Promise.all(
           msg.tool_calls.map(async (tc) =>
@@ -103,7 +103,7 @@ export async function deanonymizeChatResponse(
                   ...tc,
                   function: {
                     ...tc.function,
-                    arguments: await blinder.deanonymize(tc.function.arguments, { escape: "json" }),
+                    arguments: await vieta.deanonymize(tc.function.arguments, { escape: "json" }),
                   },
                 }
               : tc,
@@ -128,19 +128,19 @@ export function safeSplit(buf: string): number {
 /** De-anonymises streamed text per key (choice, tool call), never cutting a token in half. */
 export class StreamDeanonymizer {
   private buffers = new Map<string, string>();
-  constructor(private blinder: Blinder) {}
+  constructor(private vieta: Vieta) {}
 
   async push(key: string, text: string, escape?: "json"): Promise<string> {
     const buf = (this.buffers.get(key) ?? "") + text;
     const cut = safeSplit(buf);
     this.buffers.set(key, buf.slice(cut));
-    return cut === 0 ? "" : this.blinder.deanonymize(buf.slice(0, cut), { escape });
+    return cut === 0 ? "" : this.vieta.deanonymize(buf.slice(0, cut), { escape });
   }
 
   async flush(key: string, escape?: "json"): Promise<string> {
     const buf = this.buffers.get(key) ?? "";
     this.buffers.delete(key);
-    return buf ? this.blinder.deanonymize(buf, { escape }) : "";
+    return buf ? this.vieta.deanonymize(buf, { escape }) : "";
   }
 
   pending(): string[] {
@@ -166,8 +166,8 @@ export class ChatStreamTransformer {
   private sd: StreamDeanonymizer;
   private last: Record<string, unknown> | null = null;
 
-  constructor(blinder: Blinder) {
-    this.sd = new StreamDeanonymizer(blinder);
+  constructor(vieta: Vieta) {
+    this.sd = new StreamDeanonymizer(vieta);
   }
 
   async write(chunk: string): Promise<string> {

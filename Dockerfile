@@ -4,15 +4,15 @@ COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
 COPY tsconfig.json ./
 COPY src ./src
-RUN bun build src/cli.ts --compile --minify --outfile /app/blinder
+RUN bun build src/cli.ts --compile --minify --outfile /app/vieta
 
 # The compiled binary needs only glibc: no Bun, no Node, no node_modules in the final image.
 FROM debian:bookworm-slim
-ENV HOST=0.0.0.0 PORT=8787 BLINDER_DB=/data/blinder.db
-COPY --from=build /app/blinder /usr/local/bin/blinder
-RUN useradd --system --create-home blinder && mkdir -p /data && chown blinder /data
-USER blinder
+ENV HOST=0.0.0.0 PORT=8787 VIETA_DB=/data/vieta.db
+COPY --from=build /app/vieta /usr/local/bin/vieta
+RUN useradd --system --create-home vieta && mkdir -p /data && chown vieta /data
+USER vieta
 VOLUME /data
 EXPOSE 8787
-ENTRYPOINT ["blinder"]
+ENTRYPOINT ["vieta"]
 CMD ["serve"]

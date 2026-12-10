@@ -11,20 +11,20 @@ process.emitWarning = ((warning: string | Error, ...rest: unknown[]) => {
 
 const VERSION = "0.1.0";
 
-const HELP = `blinder ${VERSION} - let AI work on your data without seeing who it is about
+const HELP = `vieta ${VERSION} - let AI work on your data without seeing who it is about
 
 Usage:
-  blinder serve                 HTTP API + OpenAI-compatible proxy (PORT, default 8787)
-  blinder mcp [--allow-reveal]  MCP server over stdio
-  blinder anonymize [file]      Anonymise a file or stdin, print the result
-  blinder deanonymize [file]    Put real values back (trusted side only)
-  blinder check [file]          Exit 1 if the text contains known real values
+  vieta serve                 HTTP API + OpenAI-compatible proxy (PORT, default 8787)
+  vieta mcp [--allow-reveal]  MCP server over stdio
+  vieta anonymize [file]      Anonymise a file or stdin, print the result
+  vieta deanonymize [file]    Put real values back (trusted side only)
+  vieta check [file]          Exit 1 if the text contains known real values
 
 Configuration is by environment variable; see the README. The main ones:
-  BLINDER_DB           vault file (default ./blinder.db, ":memory:" for none)
-  BLINDER_DETECTORS    regex,gliner,llm (default regex)
-  BLINDER_LLM_MODEL    model for the llm detector, e.g. qwen2.5:7b on Ollama
-  BLINDER_UPSTREAM_URL where the proxy forwards, e.g. https://api.openai.com/v1
+  VIETA_DB           vault file (default ./vieta.db, ":memory:" for none)
+  VIETA_DETECTORS    regex,gliner,llm (default regex)
+  VIETA_LLM_MODEL    model for the llm detector, e.g. qwen2.5:7b on Ollama
+  VIETA_UPSTREAM_URL where the proxy forwards, e.g. https://api.openai.com/v1
 `;
 
 async function input(file: string | undefined): Promise<string> {
@@ -47,43 +47,43 @@ async function main() {
   if (values.version) return console.log(VERSION);
   if (values.help || !command) return console.log(HELP);
 
-  const { blinderFromEnv, serverConfigFromEnv } = await import("./config.js");
-  const blinder = blinderFromEnv();
+  const { vietaFromEnv, serverConfigFromEnv } = await import("./config.js");
+  const vieta = vietaFromEnv();
 
   switch (command) {
     case "serve": {
       const { createServer } = await import("./server.js");
       const config = serverConfigFromEnv();
-      const server = createServer(blinder, config);
+      const server = createServer(vieta, config);
       server.listen(config.port, config.host, () => {
-        console.log(`blinder listening on http://${config.host}:${config.port}`);
-        console.log(`  detectors: ${blinder.detectors.map((d) => d.name).join(", ") || "none"}`);
-        console.log(`  proxy: ${config.upstreamUrl ? `-> ${config.upstreamUrl}` : "off (set BLINDER_UPSTREAM_URL)"}`);
-        console.log(`  reveal: ${config.revealKey ? "on (x-blinder-reveal-key)" : "off"}`);
+        console.log(`vieta listening on http://${config.host}:${config.port}`);
+        console.log(`  detectors: ${vieta.detectors.map((d) => d.name).join(", ") || "none"}`);
+        console.log(`  proxy: ${config.upstreamUrl ? `-> ${config.upstreamUrl}` : "off (set VIETA_UPSTREAM_URL)"}`);
+        console.log(`  reveal: ${config.revealKey ? "on (x-vieta-reveal-key)" : "off"}`);
         if (!config.apiKey && config.host !== "127.0.0.1" && config.host !== "localhost") {
-          console.warn("  warning: listening beyond localhost without BLINDER_API_KEY");
+          console.warn("  warning: listening beyond localhost without VIETA_API_KEY");
         }
       });
-      const stop = () => server.close(() => blinder.close().then(() => process.exit(0)));
+      const stop = () => server.close(() => vieta.close().then(() => process.exit(0)));
       process.on("SIGINT", stop);
       process.on("SIGTERM", stop);
       return;
     }
     case "mcp": {
       const { runMcpStdio } = await import("./mcp.js");
-      await runMcpStdio(blinder, { allowReveal: values["allow-reveal"], version: VERSION });
+      await runMcpStdio(vieta, { allowReveal: values["allow-reveal"], version: VERSION });
       return;
     }
     case "anonymize": {
-      process.stdout.write((await blinder.anonymize(await input(file))).text);
+      process.stdout.write((await vieta.anonymize(await input(file))).text);
       break;
     }
     case "deanonymize": {
-      process.stdout.write(await blinder.deanonymize(await input(file)));
+      process.stdout.write(await vieta.deanonymize(await input(file)));
       break;
     }
     case "check": {
-      const result = await blinder.check(await input(file));
+      const result = await vieta.check(await input(file));
       if (result.clean) console.log("clean");
       else {
         console.log(`contains real values for ${result.leaks.join(", ")}`);
@@ -96,10 +96,10 @@ async function main() {
       console.log(HELP);
       process.exitCode = 2;
   }
-  await blinder.close();
+  await vieta.close();
 }
 
 main().catch((err: unknown) => {
-  console.error(`blinder: ${err instanceof Error ? err.message : String(err)}`);
+  console.error(`vieta: ${err instanceof Error ? err.message : String(err)}`);
   process.exit(1);
 });

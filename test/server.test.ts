@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createServer as createHttp, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { after, before, describe, it } from "node:test";
-import { Blinder, createServer, RegexDetector, type ServerConfig } from "../src/index.js";
+import { Vieta, createServer, RegexDetector, type ServerConfig } from "../src/index.js";
 import { safeSplit, SYSTEM_HINT } from "../src/proxy.js";
 
 const listen = async (s: Server) => {
@@ -79,7 +79,7 @@ describe("HTTP server and proxy", () => {
       upstreamUrl: `${upstreamUrl}/v1`,
       systemHint: true,
     };
-    server = createServer(new Blinder({ detectors: [new RegexDetector()] }), config);
+    server = createServer(new Vieta({ detectors: [new RegexDetector()] }), config);
     base = await listen(server);
   });
   after(() => {
@@ -87,7 +87,7 @@ describe("HTTP server and proxy", () => {
     upstream.close();
   });
 
-  const post = (path: string, body: unknown, headers: Record<string, string> = { "x-blinder-key": "k" }) =>
+  const post = (path: string, body: unknown, headers: Record<string, string> = { "x-vieta-key": "k" }) =>
     fetch(base + path, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) });
 
   it("requires the api key", async () => {
@@ -104,9 +104,9 @@ describe("HTTP server and proxy", () => {
 
   it("reveals only with the reveal key", async () => {
     assert.equal((await post("/v1/deanonymize", { text: "[[EMAIL_1]]" })).status, 401);
-    const res = await post("/v1/deanonymize", { text: "to [[EMAIL_1]]" }, { "x-blinder-reveal-key": "rk" });
+    const res = await post("/v1/deanonymize", { text: "to [[EMAIL_1]]" }, { "x-vieta-reveal-key": "rk" });
     assert.deepEqual(await res.json(), { text: "to ana@firma.cz" });
-    const rev = await post("/v1/reveal", { tokens: ["[[EMAIL_1]]", "nope"] }, { "x-blinder-reveal-key": "rk" });
+    const rev = await post("/v1/reveal", { tokens: ["[[EMAIL_1]]", "nope"] }, { "x-vieta-reveal-key": "rk" });
     assert.deepEqual(await rev.json(), { values: { "[[EMAIL_1]]": "ana@firma.cz" } });
   });
 
@@ -114,7 +114,7 @@ describe("HTTP server and proxy", () => {
     const res = await post(
       "/v1/chat/completions",
       { model: "m", messages: [{ role: "user", content: "Email bob@corp.io the report" }] },
-      { "x-blinder-key": "k", authorization: "Bearer sk-user" },
+      { "x-vieta-key": "k", authorization: "Bearer sk-user" },
     );
     const json = (await res.json()) as { choices: { message: { content: string; tool_calls: { function: { arguments: string } }[] } }[] };
     assert.equal(json.choices[0]!.message.content, "Sure, I emailed bob@corp.io.");

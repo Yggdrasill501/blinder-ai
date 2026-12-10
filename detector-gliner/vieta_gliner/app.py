@@ -1,4 +1,4 @@
-"""HTTP sidecar for Blinder: POST /detect {"text", "types"?, "threshold"?} -> {"entities": [...]}.
+"""HTTP sidecar for Vieta: POST /detect {"text", "types"?, "threshold"?} -> {"entities": [...]}.
 
 Runs on CPU. Keep it inside your trust boundary: it sees raw text.
 """
@@ -12,9 +12,9 @@ from typing import Any
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
-from blinder_gliner.detect import DEFAULT_MODEL, DEFAULT_THRESHOLD, DEFAULT_TYPES, Model, detect
+from vieta_gliner.detect import DEFAULT_MODEL, DEFAULT_THRESHOLD, DEFAULT_TYPES, Model, detect
 
-MAX_CHARS = int(os.environ.get("BLINDER_GLINER_MAX_CHARS", "100000"))
+MAX_CHARS = int(os.environ.get("VIETA_GLINER_MAX_CHARS", "100000"))
 
 
 class DetectRequest(BaseModel):
@@ -41,11 +41,11 @@ def create_app(model: Model | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
-        state["model"] = model or load_gliner(os.environ.get("BLINDER_GLINER_MODEL", DEFAULT_MODEL))
+        state["model"] = model or load_gliner(os.environ.get("VIETA_GLINER_MODEL", DEFAULT_MODEL))
         yield
 
-    app = FastAPI(title="blinder-gliner", lifespan=lifespan)
-    threshold = float(os.environ.get("BLINDER_GLINER_THRESHOLD", DEFAULT_THRESHOLD))
+    app = FastAPI(title="vieta-gliner", lifespan=lifespan)
+    threshold = float(os.environ.get("VIETA_GLINER_THRESHOLD", DEFAULT_THRESHOLD))
 
     @app.get("/healthz")
     def healthz() -> dict[str, Any]:

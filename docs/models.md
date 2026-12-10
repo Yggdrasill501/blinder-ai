@@ -1,8 +1,8 @@
-# Models that work with Blinder
+# Models that work with Vieta
 
-Blinder needs a **detector** to find personal data, and any model at all on the other side to do the work. This page is about detectors. They see raw text, so they must run inside your trust boundary: your laptop, your server, your cloud account.
+Vieta needs a **detector** to find personal data, and any model at all on the other side to do the work. This page is about detectors. They see raw text, so they must run inside your trust boundary: your laptop, your server, your cloud account.
 
-> **Status, honestly:** the regex detector and `urchade/gliner_multi_pii-v1` were used in the original hackathon demo. Everything else below speaks the interface Blinder expects but **has not been benchmarked yet**. A public benchmark (what each model catches and misses, per language) is the next milestone. Results and PRs welcome.
+> **Status, honestly:** the regex detector and `urchade/gliner_multi_pii-v1` were used in the original hackathon demo. Everything else below speaks the interface Vieta expects but **has not been benchmarked yet**. A public benchmark (what each model catches and misses, per language) is the next milestone. Results and PRs welcome.
 
 ## Pick by what you have
 
@@ -14,9 +14,9 @@ Blinder needs a **detector** to find personal data, and any model at all on the 
 
 Running more than one detector is fine: their results are merged, and the vault catches any value it has seen before even when no detector flags it again.
 
-## GLiNER models (`BLINDER_DETECTORS=gliner`)
+## GLiNER models (`VIETA_DETECTORS=gliner`)
 
-Small NER models that take entity labels at run time. Run them with the sidecar in `detector-gliner/` (set `BLINDER_GLINER_MODEL`).
+Small NER models that take entity labels at run time. Run them with the sidecar in `detector-gliner/` (set `VIETA_GLINER_MODEL`).
 
 | Model                                   | Size   | Languages      | Status                         |
 | --------------------------------------- | ------ | -------------- | ------------------------------ |
@@ -24,9 +24,9 @@ Small NER models that take entity labels at run time. Run them with the sidecar 
 | `urchade/gliner_multi-v2.1`             | ~300M  | Multilingual   | General NER, not PII-tuned. Untested. |
 | `gretelai/gretel-gliner-bi-large-v1.0`  | Large  | English        | PII-tuned. Untested.           |
 
-## Local LLMs (`BLINDER_DETECTORS=llm`)
+## Local LLMs (`VIETA_DETECTORS=llm`)
 
-Any OpenAI-compatible server works: [Ollama](https://ollama.com), vLLM, LM Studio, llama.cpp `server`. Blinder asks for JSON, then checks that each value really appears in the text, so a made-up name is dropped instead of tokenised.
+Any OpenAI-compatible server works: [Ollama](https://ollama.com), vLLM, LM Studio, llama.cpp `server`. Vieta asks for JSON, then checks that each value really appears in the text, so a made-up name is dropped instead of tokenised.
 
 | Model (Ollama tag)  | Size | Notes                                         | Status    |
 | ------------------- | ---- | --------------------------------------------- | --------- |
@@ -38,11 +38,11 @@ Any OpenAI-compatible server works: [Ollama](https://ollama.com), vLLM, LM Studi
 
 ```sh
 ollama pull qwen2.5:7b
-BLINDER_DETECTORS=regex,llm BLINDER_LLM_MODEL=qwen2.5:7b blinder serve
+VIETA_DETECTORS=regex,llm VIETA_LLM_MODEL=qwen2.5:7b vieta serve
 ```
 
-If your server rejects `response_format`, set `BLINDER_LLM_JSON_MODE=0`.
+If your server rejects `response_format`, set `VIETA_LLM_JSON_MODE=0`.
 
 ## Bring your own
 
-A detector is anything with `detect(text) -> Entity[]`. In TypeScript, implement the `Detector` interface. Over HTTP, serve `POST /detect` with `{"text", "types"}` in and `{"entities": [{"type", "text", "start"?, "end"?}]}` out, and point `BLINDER_GLINER_URL` at it.
+A detector is anything with `detect(text) -> Entity[]`. In TypeScript, implement the `Detector` interface. Over HTTP, serve `POST /detect` with `{"text", "types"}` in and `{"entities": [{"type", "text", "start"?, "end"?}]}` out, and point `VIETA_GLINER_URL` at it.

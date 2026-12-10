@@ -27,7 +27,7 @@ jobs:
       - run: bun run compile
       - name: Smoke-test the binary
         run: |
-          out=$(echo "mail jana@example.com" | BLINDER_DB=:memory: dist/bin/blinder anonymize)
+          out=$(echo "mail jana@example.com" | VIETA_DB=:memory: dist/bin/vieta anonymize)
           test "$out" = "mail [[EMAIL_1]]"
 
   # The npm library must keep working on plain Node.
@@ -45,7 +45,7 @@ jobs:
       - run: bun run build
       - name: Smoke-test the CLI on Node
         run: |
-          out=$(echo "mail jana@example.com" | BLINDER_DB=:memory: node dist/cli.js anonymize)
+          out=$(echo "mail jana@example.com" | VIETA_DB=:memory: node dist/cli.js anonymize)
           test "$out" = "mail [[EMAIL_1]]"
 
   gliner:

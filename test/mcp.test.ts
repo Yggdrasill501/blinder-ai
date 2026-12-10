@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { Blinder, RegexDetector } from "../src/index.js";
+import { Vieta, RegexDetector } from "../src/index.js";
 import { createMcpServer } from "../src/mcp.js";
 
 async function connect(allowReveal: boolean) {
-  const blinder = new Blinder({ detectors: [new RegexDetector()] });
-  const server = createMcpServer(blinder, { allowReveal });
+  const vieta = new Vieta({ detectors: [new RegexDetector()] });
+  const server = createMcpServer(vieta, { allowReveal });
   const [a, b] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: "test", version: "0" });
   await Promise.all([server.connect(a), client.connect(b)]);

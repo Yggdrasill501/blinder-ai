@@ -3,15 +3,15 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, describe, it } from "node:test";
-import { Blinder, SqliteStore } from "../src/index.js";
+import { Vieta, SqliteStore } from "../src/index.js";
 
 describe("SqliteStore", () => {
-  const dir = mkdtempSync(join(tmpdir(), "blinder-"));
+  const dir = mkdtempSync(join(tmpdir(), "vieta-"));
   after(() => rmSync(dir, { recursive: true, force: true }));
 
   it("keeps tokens stable across restarts and numbers types independently", async () => {
     const path = join(dir, "vault.db");
-    const a = new Blinder({ store: new SqliteStore(path) });
+    const a = new Vieta({ store: new SqliteStore(path) });
     const first = await a.anonymize("Eva and Adam, eva@x.cz", [
       { text: "Eva", type: "PERSON" },
       { text: "Adam", type: "PERSON" },
@@ -20,7 +20,7 @@ describe("SqliteStore", () => {
     assert.equal(first.text, "[[PERSON_1]] and [[PERSON_2]], [[EMAIL_1]]");
     await a.close();
 
-    const b = new Blinder({ store: new SqliteStore(path) });
+    const b = new Vieta({ store: new SqliteStore(path) });
     const again = await b.anonymize("adam wrote", []);
     assert.equal(again.text, "[[PERSON_2]] wrote");
     assert.equal(await b.deanonymize("[[PERSON_1]] <[[EMAIL_1]]>"), "Eva <eva@x.cz>");

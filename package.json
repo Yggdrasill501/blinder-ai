@@ -1,12 +1,12 @@
 {
-  "name": "blinder-ai",
+  "name": "vieta",
   "version": "0.1.0",
   "description": "Let AI agents work on your data without seeing who it is about. Swaps personal data for stable tokens before any model sees it and puts it back afterwards.",
   "license": "Apache-2.0",
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Yggdrasill501/blinder-ai.git"
+    "url": "git+https://github.com/Yggdrasill501/vieta.git"
   },
   "keywords": [
     "pii",
@@ -24,7 +24,7 @@
     "bun": ">=1.2"
   },
   "bin": {
-    "blinder": "dist/cli.js"
+    "vieta": "dist/cli.js"
   },
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -45,7 +45,7 @@
     "test:node": "node --import tsx --test 'test/**/*.test.ts'",
     "typecheck": "tsc --noEmit",
     "build": "rm -rf dist && tsc -p tsconfig.build.json && chmod +x dist/cli.js",
-    "compile": "bun build src/cli.ts --compile --minify --outfile dist/bin/blinder",
+    "compile": "bun build src/cli.ts --compile --minify --outfile dist/bin/vieta",
     "compile:all": "bun scripts/compile-all.ts",
     "prepublishOnly": "bun run typecheck && bun test && bun run build"
   },

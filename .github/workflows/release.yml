@@ -1,7 +1,7 @@
 # Push a tag like v0.1.0 to publish everywhere:
 #   GitHub Release with binaries for macOS, Linux and Windows (Homebrew installs from these)
-#   Docker image on ghcr.io/<owner>/blinder
-#   npm package blinder-ai (needs the NPM_TOKEN secret)
+#   Docker image on ghcr.io/<owner>/vieta
+#   npm package vieta (needs the NPM_TOKEN secret)
 name: Release
 on:
   push:

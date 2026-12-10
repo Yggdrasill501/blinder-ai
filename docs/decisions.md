@@ -1,6 +1,19 @@
 # Decisions
 
-Why Blinder looks the way it does. Newest first; change a decision by adding a dated entry, not by rewriting history.
+Why Vieta looks the way it does. Newest first; change a decision by adding a dated entry, not by rewriting history.
+
+## 2026-12-10: Renamed to Vieta
+
+The project was called Blinder. Web checks during naming (not trademark searches) turned up clashes: blinder.ai belongs to Blinder, an AI security / IP-protection company for law firms (out of stealth 2024), and there is an open-source `blinder` proxy on GitHub. The obvious privacy words were no better: Veil (VEIL.AI anonymises health data; helloveil.com tokenises text before LLMs), Blindfold (an open-source PII SDK for LLMs), Redact/Redacta (a drop-in PII-scrubbing proxy). The PII-proxy space is crowded, so the name had to be ownable and carry a story.
+
+**Vieta** is the Latin name of François Viète (1540–1603):
+- He introduced letters for numbers in algebra (vowels for unknowns, consonants for knowns): work on stand-ins, substitute the real values back at the end. That is exactly what the vault does.
+- Vieta's formulas give the sum and product of a polynomial's roots without solving for the roots: relations preserved, values never seen. That is the token relation map on the roadmap.
+- He was Henri IV's codebreaker and cracked Spain's cipher so thoroughly that Philip II complained to the Pope about sorcery.
+
+Easy to say and spell from hearing it. `vieta` was free on npm and PyPI; no AI/privacy product of that name turned up in a web search (not a trademark search; check the registers before spending on the brand). The bust-with-red-bar logo stays (a historical figure's bust fits); only the wordmark changed.
+
+Renamed everywhere: npm package and CLI `vieta`, class `Vieta`, env vars `VIETA_*`, headers `x-vieta-key` / `x-vieta-reveal-key`, default vault `vieta.db`, Python sidecar `vieta-gliner`, Docker image `ghcr.io/yggdrasill501/vieta`, Homebrew tap `yggdrasill501/homebrew-vieta`. The GitHub repo should be renamed to `Yggdrasill501/vieta` (GitHub redirects the old URL).
 
 ## 2026-12-10: Distribution: Homebrew, npm, GitHub (binaries + Docker)
 
@@ -9,12 +22,12 @@ All four channels, all fed by one tag push (`.github/workflows/release.yml`):
 | Channel | What ships | Who it's for | Status |
 | --- | --- | --- | --- |
 | **GitHub Releases** | Compiled binaries for macOS (arm64, x64), Linux (x64, arm64), Windows (x64) + `SHA256SUMS` | Everyone; Homebrew installs from these | Workflow ready, needs first tag |
-| **GitHub Packages (ghcr.io)** | Docker image `ghcr.io/yggdrasill501/blinder-ai`, amd64 + arm64, binary on Debian slim | Servers, `docker compose`, the headline install for the proxy | Workflow ready, needs first tag |
-| **Homebrew** | Own tap `Yggdrasill501/homebrew-blinder`, formula in `packaging/homebrew/blinder.rb` | Mac and Linux CLI users, MCP config with a plain `blinder` command | Needs the tap repo; checksums copied per release (automate later) |
-| **npm** | `blinder-ai`: the TypeScript library + `npx blinder-ai mcp` | TS/JS developers; MCP clients that expect `npx` | Gated by repo variable `PUBLISH_NPM=true` and secret `NPM_TOKEN` |
+| **GitHub Packages (ghcr.io)** | Docker image `ghcr.io/yggdrasill501/vieta`, amd64 + arm64, binary on Debian slim | Servers, `docker compose`, the headline install for the proxy | Workflow ready, needs first tag |
+| **Homebrew** | Own tap `Yggdrasill501/homebrew-vieta`, formula in `packaging/homebrew/vieta.rb` | Mac and Linux CLI users, MCP config with a plain `vieta` command | Needs the tap repo; checksums copied per release (automate later) |
+| **npm** | `vieta`: the TypeScript library + `npx vieta mcp` | TS/JS developers; MCP clients that expect `npx` | Gated by repo variable `PUBLISH_NPM=true` and secret `NPM_TOKEN` |
 
 Notes:
-- `blinder` on npm is taken (an empty 0.0.0 placeholder), hence `blinder-ai`. **Publish `blinder-ai` soon**: the README already tells people to `npx blinder-ai`, and an unclaimed name can be squatted.
+- `vieta` on npm is taken (an empty 0.0.0 placeholder), hence `vieta`. **Publish `vieta` soon**: the README already tells people to `npx vieta`, and an unclaimed name can be squatted.
 - Homebrew core (no tap) wants an established project (stars, forks, real users) and frowns on authors submitting brand-new projects. Revisit once there is traction.
 - A pip package is a later option for Python users (thin client for the HTTP API).
 
@@ -28,15 +41,15 @@ The npm library still runs on Node ≥ 22.13: the code only uses Node APIs that 
 
 ## 2026-12-10: Community project, separate from Acrio
 
-Blinder is a community open-source project, not part of Acrio and not aimed at healthcare. Apache 2.0 for adoption.
+Vieta is a community open-source project, not part of Acrio and not aimed at healthcare. Apache 2.0 for adoption.
 
 ## 2026-12-10: Trust model and the hosted version
 
 - The whole value is that real data stays inside the user's trust boundary. Self-hosting is the product and is free.
-- A hosted version (for people without their own compute, e.g. in E2B sandboxes behind a Blinder platform) is a possible paid convenience, like Supabase or Sentry. But it **makes the host a trusted party**: data passes through the platform and the sandbox provider, and open source code doesn't let users verify what runs on someone else's server. Market it honestly; never claim "we never see your data" for hosted.
+- A hosted version (for people without their own compute, e.g. in E2B sandboxes behind a Vieta platform) is a possible paid convenience, like Supabase or Sentry. But it **makes the host a trusted party**: data passes through the platform and the sandbox provider, and open source code doesn't let users verify what runs on someone else's server. Market it honestly; never claim "we never see your data" for hosted.
 - Possible paid extras later: deploy into the customer's own cloud (E2B can be self-hosted), audit logs, custom entity types, support.
 
-## 2026-12-10: Name and logo
+## 2026-12-10: Name and logo (superseded by the rename above)
 
 Keep **Blinder** (like blender, but blind). Logo: a plain red square/bar, like horse blinders or a redaction bar. Readable as a favicon, reads as "censored".
 
@@ -55,7 +68,7 @@ Matching is on values, not offsets: case- and diacritic-insensitive, whole words
 ```
                  your trust boundary                                 ║  outside
                                                                      ║
- app / agent ──► Blinder ──────────────────────────────────────────► ║ ──► any model
+ app / agent ──► Vieta ──────────────────────────────────────────► ║ ──► any model
       ▲            │  1. detectors find personal data                ║     (OpenAI, Grok,
       │            │     regex (built in) · GLiNER sidecar · local LLM║      Mistral, ...)
       │            │  2. vault gives each value a stable token        ║
@@ -66,7 +79,7 @@ Matching is on values, not offsets: case- and diacritic-insensitive, whole words
       └────────────┘  5. vault swaps tokens back to real values       ║
 ```
 
-**Vault** (`src/blinder.ts`, `src/store/`). The only place a real value and its token are joined. `anonymize(text)` runs the detectors, gives each value a token (same type + same normalised value → same token, numbered per type in order of appearance), then replaces every whole-word occurrence: the value itself, its aliases, the single words of a multi-word name, and every value already in the vault. Longest match first, never overlapping an existing token. `deanonymize(text)` swaps tokens back (JSON-escaped for tool-call arguments). `check(text)` reports which known values appear, naming the token, never the value. Stores: memory or SQLite; the `VaultStore` interface is three methods, so Postgres/Redis are small additions.
+**Vault** (`src/vieta.ts`, `src/store/`). The only place a real value and its token are joined. `anonymize(text)` runs the detectors, gives each value a token (same type + same normalised value → same token, numbered per type in order of appearance), then replaces every whole-word occurrence: the value itself, its aliases, the single words of a multi-word name, and every value already in the vault. Longest match first, never overlapping an existing token. `deanonymize(text)` swaps tokens back (JSON-escaped for tool-call arguments). `check(text)` reports which known values appear, naming the token, never the value. Stores: memory or SQLite; the `VaultStore` interface is three methods, so Postgres/Redis are small additions.
 
 **Detectors** (`src/detectors/`). Anything with `detect(text) → [{type, text}]`. Results from all detectors are merged. The LLM detector drops any value that isn't really in the text, so a hallucinated name can't create a token.
 

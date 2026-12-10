@@ -1,6 +1,6 @@
 import type { Token } from "./tokens.js";
 
-/** A piece of personal data a detector found. Offsets are optional: Blinder matches on values. */
+/** A piece of personal data a detector found. Offsets are optional: Vieta matches on values. */
 export interface Entity {
   type: string;
   text: string;

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { after, before, describe, it } from "node:test";
-import { Blinder, HttpDetector, LlmDetector, parseEntities, RegexDetector } from "../src/index.js";
+import { Vieta, HttpDetector, LlmDetector, parseEntities, RegexDetector } from "../src/index.js";
 
 describe("RegexDetector", () => {
   const d = new RegexDetector();
@@ -41,8 +41,8 @@ describe("RegexDetector", () => {
     );
   });
 
-  it("works end to end in a Blinder", async () => {
-    const b = new Blinder({ detectors: [d] });
+  it("works end to end in a Vieta", async () => {
+    const b = new Vieta({ detectors: [d] });
     const res = await b.anonymize("Write to jana@example.com, then jana@example.com again");
     assert.equal(res.text, "Write to [[EMAIL_1]], then [[EMAIL_1]] again");
   });

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { Blinder, RealValueError, type Entity } from "../src/index.js";
+import { Vieta, RealValueError, type Entity } from "../src/index.js";
 
 /** Ported from the Cursor hackathon vault tests: a child's letter to Santa, as GLiNER reported it. */
 const LETTER =
@@ -22,7 +22,7 @@ const CZECH_ENTITIES: Entity[] = [
 ];
 
 const santa = () =>
-  new Blinder({
+  new Vieta({
     allowlist: ["Santa", "Santa Claus"],
     aliases: { LOCATION: { NY: "New York", NYC: "New York", Brně: "Brno", Brna: "Brno" } },
   });
@@ -71,7 +71,7 @@ describe("anonymize", () => {
   });
 
   it("can be told not to match known values", async () => {
-    const b = new Blinder({ matchKnownValues: false });
+    const b = new Vieta({ matchKnownValues: false });
     await b.anonymize("Anna Novak", [{ text: "Anna Novak", type: "PERSON" }]);
     assert.equal((await b.anonymize("Anna Novak", [])).text, "Anna Novak");
   });
@@ -86,7 +86,7 @@ describe("anonymize", () => {
   });
 
   it("leaves tokens already in the text alone", async () => {
-    const b = new Blinder();
+    const b = new Vieta();
     await b.anonymize("Person", [{ text: "Person", type: "PERSON" }]);
     const res = await b.anonymize("[[PERSON_1]] met Person", []);
     assert.equal(res.text, "[[PERSON_1]] met [[PERSON_1]]");
@@ -96,20 +96,20 @@ describe("anonymize", () => {
   });
 
   it("does not match inside longer words", async () => {
-    const b = new Blinder();
+    const b = new Vieta();
     const res = await b.anonymize("Peter met Peterson", [{ text: "Peter", type: "PERSON" }]);
     assert.equal(res.text, "[[PERSON_1]] met Peterson");
   });
 
   it("runs its detectors when no entities are passed", async () => {
-    const b = new Blinder({
+    const b = new Vieta({
       detectors: [{ name: "stub", detect: async () => [{ type: "PERSON", text: "Jana" }] }],
     });
     assert.equal((await b.anonymize("Hi Jana")).text, "Hi [[PERSON_1]]");
   });
 
   it("rejects invalid entity types", async () => {
-    const b = new Blinder();
+    const b = new Vieta();
     await assert.rejects(b.anonymize("x y", [{ text: "x", type: "bad type" }]), TypeError);
   });
 });
@@ -129,7 +129,7 @@ describe("reveal and deanonymize", () => {
   });
 
   it("escapes values for JSON strings", async () => {
-    const b = new Blinder();
+    const b = new Vieta();
     await b.anonymize('Jan "the Bear" Novak', [{ text: 'Jan "the Bear" Novak', type: "PERSON" }]);
     const args = await b.deanonymize('{"to":"[[PERSON_1]]"}', { escape: "json" });
     assert.deepEqual(JSON.parse(args), { to: 'Jan "the Bear" Novak' });

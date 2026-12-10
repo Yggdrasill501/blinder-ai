@@ -18,12 +18,12 @@ mkdirSync(out, { recursive: true });
 const sums: string[] = [];
 
 for (const [target, name] of targets) {
-  const dir = `${out}/blinder-${version}-${name}`;
-  const exe = name.startsWith("windows") ? "blinder.exe" : "blinder";
+  const dir = `${out}/vieta-${version}-${name}`;
+  const exe = name.startsWith("windows") ? "vieta.exe" : "vieta";
   await $`bun build src/cli.ts --compile --minify --target=${target} --outfile ${dir}/${exe}`.quiet();
   await $`cp README.md LICENSE ${dir}/`;
-  const archive = `blinder-${version}-${name}.tar.gz`;
-  await $`tar -czf ${out}/${archive} -C ${out} blinder-${version}-${name}`;
+  const archive = `vieta-${version}-${name}.tar.gz`;
+  await $`tar -czf ${out}/${archive} -C ${out} vieta-${version}-${name}`;
   const hash = createHash("sha256").update(readFileSync(`${out}/${archive}`)).digest("hex");
   sums.push(`${hash}  ${archive}`);
   console.log(`${archive}  ${hash}`);

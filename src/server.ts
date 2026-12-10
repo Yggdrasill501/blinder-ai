@@ -1,6 +1,6 @@
 import { createServer as createHttpServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { timingSafeEqual } from "node:crypto";
-import type { Blinder } from "./blinder.js";
+import type { Vieta } from "./vieta.js";
 import type { ServerConfig } from "./config.js";
 import { anonymizeChatRequest, ChatStreamTransformer, deanonymizeChatResponse } from "./proxy.js";
 import { isToken, type Token } from "./tokens.js";
@@ -58,27 +58,27 @@ function requireText(body: Record<string, unknown>): string {
  *   POST /v1/check              {text}            -> {clean, leaks}
  *   POST /v1/deanonymize        {text}            -> {text}           (reveal key)
  *   POST /v1/reveal             {tokens}          -> {values}         (reveal key)
- *   POST /v1/chat/completions   OpenAI-compatible proxy               (BLINDER_UPSTREAM_URL)
+ *   POST /v1/chat/completions   OpenAI-compatible proxy               (VIETA_UPSTREAM_URL)
  *   GET  /v1/models             passed through to the upstream
  *   GET  /healthz
  */
-export function createServer(blinder: Blinder, config: ServerConfig): Server {
+export function createServer(vieta: Vieta, config: ServerConfig): Server {
   const authorize = (req: IncomingMessage) => {
-    if (config.apiKey && !sameSecret(req.headers["x-blinder-key"], config.apiKey)) {
-      throw new HttpError(401, "missing or wrong x-blinder-key");
+    if (config.apiKey && !sameSecret(req.headers["x-vieta-key"], config.apiKey)) {
+      throw new HttpError(401, "missing or wrong x-vieta-key");
     }
   };
   const authorizeReveal = (req: IncomingMessage) => {
     if (!config.revealKey) {
-      throw new HttpError(403, "revealing is off: set BLINDER_REVEAL_KEY to enable deanonymize and reveal");
+      throw new HttpError(403, "revealing is off: set VIETA_REVEAL_KEY to enable deanonymize and reveal");
     }
-    if (!sameSecret(req.headers["x-blinder-reveal-key"], config.revealKey)) {
-      throw new HttpError(401, "missing or wrong x-blinder-reveal-key");
+    if (!sameSecret(req.headers["x-vieta-reveal-key"], config.revealKey)) {
+      throw new HttpError(401, "missing or wrong x-vieta-reveal-key");
     }
   };
 
   const upstream = (path: string) => {
-    if (!config.upstreamUrl) throw new HttpError(404, "proxy is off: set BLINDER_UPSTREAM_URL");
+    if (!config.upstreamUrl) throw new HttpError(404, "proxy is off: set VIETA_UPSTREAM_URL");
     return config.upstreamUrl.replace(/\/+$/, "") + path;
   };
   const upstreamHeaders = (req: IncomingMessage): Record<string, string> => {
@@ -89,7 +89,7 @@ export function createServer(blinder: Blinder, config: ServerConfig): Server {
   async function chat(req: IncomingMessage, res: ServerResponse) {
     authorize(req);
     const body = await readJson(req);
-    const anonymized = await anonymizeChatRequest(blinder, body, { systemHint: config.systemHint });
+    const anonymized = await anonymizeChatRequest(vieta, body, { systemHint: config.systemHint });
     const up = await fetch(upstream("/chat/completions"), {
       method: "POST",
       headers: upstreamHeaders(req),
@@ -107,7 +107,7 @@ export function createServer(blinder: Blinder, config: ServerConfig): Server {
         "cache-control": "no-cache",
         connection: "keep-alive",
       });
-      const t = new ChatStreamTransformer(blinder);
+      const t = new ChatStreamTransformer(vieta);
       const decoder = new TextDecoder();
       for await (const chunk of up.body as unknown as AsyncIterable<Uint8Array>) {
         const out = await t.write(decoder.decode(chunk, { stream: true }));
@@ -119,7 +119,7 @@ export function createServer(blinder: Blinder, config: ServerConfig): Server {
       return;
     }
     const json = (await up.json()) as Record<string, unknown>;
-    send(res, 200, await deanonymizeChatResponse(blinder, json));
+    send(res, 200, await deanonymizeChatResponse(vieta, json));
   }
 
   async function route(req: IncomingMessage, res: ServerResponse) {
@@ -127,20 +127,20 @@ export function createServer(blinder: Blinder, config: ServerConfig): Server {
     const key = `${req.method} ${url.pathname}`;
     switch (key) {
       case "GET /healthz":
-        return send(res, 200, { ok: true, detectors: blinder.detectors.map((d) => d.name) });
+        return send(res, 200, { ok: true, detectors: vieta.detectors.map((d) => d.name) });
       case "POST /v1/anonymize": {
         authorize(req);
         const body = await readJson(req);
         const entities = Array.isArray(body.entities) ? (body.entities as Entity[]) : undefined;
-        return send(res, 200, await blinder.anonymize(requireText(body), entities));
+        return send(res, 200, await vieta.anonymize(requireText(body), entities));
       }
       case "POST /v1/check": {
         authorize(req);
-        return send(res, 200, await blinder.check(requireText(await readJson(req))));
+        return send(res, 200, await vieta.check(requireText(await readJson(req))));
       }
       case "POST /v1/deanonymize": {
         authorizeReveal(req);
-        return send(res, 200, { text: await blinder.deanonymize(requireText(await readJson(req))) });
+        return send(res, 200, { text: await vieta.deanonymize(requireText(await readJson(req))) });
       }
       case "POST /v1/reveal": {
         authorizeReveal(req);
@@ -149,7 +149,7 @@ export function createServer(blinder: Blinder, config: ServerConfig): Server {
           throw new HttpError(400, '"tokens" must be an array of strings');
         }
         const tokens = (body.tokens as string[]).filter(isToken) as Token[];
-        return send(res, 200, { values: await blinder.reveal(tokens) });
+        return send(res, 200, { values: await vieta.reveal(tokens) });
       }
       case "POST /v1/chat/completions":
         return chat(req, res);
@@ -170,7 +170,7 @@ export function createServer(blinder: Blinder, config: ServerConfig): Server {
       const status = err instanceof HttpError ? err.status : 500;
       // Never echo request bodies or values in errors: they may hold the very data we protect.
       const message = err instanceof HttpError ? err.message : "internal error";
-      if (status === 500) console.error("blinder: request failed:", err instanceof Error ? err.name + ": " + err.message : "unknown error");
+      if (status === 500) console.error("vieta: request failed:", err instanceof Error ? err.name + ": " + err.message : "unknown error");
       if (res.headersSent) res.end();
       else send(res, status, { error: message });
     });

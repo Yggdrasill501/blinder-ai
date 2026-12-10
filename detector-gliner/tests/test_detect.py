@@ -2,8 +2,8 @@ from typing import Any
 
 from fastapi.testclient import TestClient
 
-from blinder_gliner.app import create_app
-from blinder_gliner.detect import chunks, detect, label_for
+from vieta_gliner.app import create_app
+from vieta_gliner.detect import chunks, detect, label_for
 
 
 class StubGliner:

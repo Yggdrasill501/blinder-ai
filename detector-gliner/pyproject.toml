@@ -1,7 +1,7 @@
 [project]
-name = "blinder-gliner"
+name = "vieta-gliner"
 version = "0.1.0"
-description = "GLiNER detector sidecar for Blinder: finds names, places and other personal data on CPU. Keep it inside your trust boundary."
+description = "GLiNER detector sidecar for Vieta: finds names, places and other personal data on CPU. Keep it inside your trust boundary."
 license = "Apache-2.0"
 requires-python = ">=3.10,<3.13"
 dependencies = [
@@ -12,7 +12,7 @@ dependencies = [
 ]
 
 [project.scripts]
-blinder-gliner = "blinder_gliner.app:main"
+vieta-gliner = "vieta_gliner.app:main"
 
 [dependency-groups]
 dev = ["pytest>=8", "httpx>=0.28", "ruff>=0.8"]

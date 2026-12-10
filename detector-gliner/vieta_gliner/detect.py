@@ -1,6 +1,6 @@
 """Entity detection with GLiNER: model spans, cleaned up, propagated to repeats, overlaps resolved.
 
-Offsets are Python str indices (code points). Blinder itself matches on values, so offsets are a hint.
+Offsets are Python str indices (code points). Vieta itself matches on values, so offsets are a hint.
 Nothing here logs text.
 """
 
@@ -14,7 +14,7 @@ from typing import Any, Protocol
 DEFAULT_MODEL = "urchade/gliner_multi_pii-v1"
 DEFAULT_THRESHOLD = 0.5
 
-# Blinder type -> GLiNER label. Any other type is asked for as its lower-cased words ("CREDIT_CARD" -> "credit card").
+# Vieta type -> GLiNER label. Any other type is asked for as its lower-cased words ("CREDIT_CARD" -> "credit card").
 LABELS: dict[str, str] = {
     "PERSON": "person",
     "LOCATION": "location",
@@ -79,7 +79,7 @@ def strip_marks(s: str) -> str:
 
 
 def normalize_value(s: str) -> str:
-    """Same key as Blinder's normalizeValue: no marks, lower case, single spaces."""
+    """Same key as Vieta's normalizeValue: no marks, lower case, single spaces."""
     return re.sub(r"\s+", " ", strip_marks(s).lower()).strip()
 
 
@@ -198,7 +198,7 @@ def _resolve(spans: list[Span]) -> list[Span]:
 def detect(
     text: str, model: Model, types: list[str] | None = None, threshold: float = DEFAULT_THRESHOLD
 ) -> list[dict[str, Any]]:
-    """Entities in `text`, sorted by start, as Blinder's HttpDetector expects them."""
+    """Entities in `text`, sorted by start, as Vieta's HttpDetector expects them."""
     types = types or DEFAULT_TYPES
     spans = _resolve(_propagate(text, _model_spans(text, model, types, threshold)))
     return [

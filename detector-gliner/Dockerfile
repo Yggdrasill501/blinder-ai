@@ -4,14 +4,14 @@ WORKDIR /app
 # CPU-only torch keeps the image a few GB smaller than the default CUDA build.
 RUN pip install --index-url https://download.pytorch.org/whl/cpu torch
 COPY pyproject.toml ./
-COPY blinder_gliner ./blinder_gliner
+COPY vieta_gliner ./vieta_gliner
 RUN pip install .
 # Bake the model into the image so the container never needs the network at runtime.
-ARG BLINDER_GLINER_MODEL=urchade/gliner_multi_pii-v1
-ENV BLINDER_GLINER_MODEL=${BLINDER_GLINER_MODEL}
-RUN python -c "import os; from gliner import GLiNER; GLiNER.from_pretrained(os.environ['BLINDER_GLINER_MODEL'])"
+ARG VIETA_GLINER_MODEL=urchade/gliner_multi_pii-v1
+ENV VIETA_GLINER_MODEL=${VIETA_GLINER_MODEL}
+RUN python -c "import os; from gliner import GLiNER; GLiNER.from_pretrained(os.environ['VIETA_GLINER_MODEL'])"
 ENV HF_HUB_OFFLINE=1
 RUN useradd --create-home app && chown -R app /models
 USER app
 EXPOSE 8001
-CMD ["blinder-gliner"]
+CMD ["vieta-gliner"]

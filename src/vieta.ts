@@ -3,7 +3,7 @@ import { foldWithMap, findSpans, normalizeValue, wholeWordRegExp } from "./text.
 import { findTokens, isToken, parseToken, TOKEN_RE, tokenSpans, type Token } from "./tokens.js";
 import type { Detector, Entity, VaultStore } from "./types.js";
 
-export interface BlinderOptions {
+export interface VietaOptions {
   /** Where token <-> value pairs live. Default: in memory. */
   store?: VaultStore;
   /** Run in parallel on every anonymize() call; results are merged. */
@@ -66,7 +66,7 @@ interface Kept {
  * The vault: swaps personal data for stable tokens before a model sees it, and swaps it back for
  * whoever is allowed to see it. Plain TypeScript; detection is pluggable.
  */
-export class Blinder {
+export class Vieta {
   readonly store: VaultStore;
   readonly detectors: Detector[];
   private allow: Set<string>;
@@ -74,7 +74,7 @@ export class Blinder {
   private matchKnown: boolean;
   private nameTypes: Set<string>;
 
-  constructor(options: BlinderOptions = {}) {
+  constructor(options: VietaOptions = {}) {
     this.store = options.store ?? new MemoryStore();
     this.detectors = options.detectors ?? [];
     this.allow = new Set((options.allowlist ?? []).map(normalizeValue).filter(Boolean));

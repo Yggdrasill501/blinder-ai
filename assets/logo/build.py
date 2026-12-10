@@ -3,7 +3,7 @@ from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.transformPen import TransformPen
-OUT="/home/claude/blinder/assets/logo/"
+OUT=__import__("os").path.dirname(__import__("os").path.abspath(__file__))+"/"
 RED="#E10600"; INK="#111111"; LIGHT="#F2F0EB"
 def curls(cx, cy, rx, ry, a0, a1, n, rbase):
     out=[]
@@ -52,24 +52,24 @@ HDR='<svg xmlns="http://www.w3.org/2000/svg"'
 def logo(ink, name, title):
     s=f'''{HDR} viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="{title}">
  <title>{title}</title>
- {emblem(ink,"blinder-carve")}
+ {emblem(ink,"vieta-carve")}
 </svg>
 '''
     open(OUT+name,"w").write(s)
-logo(INK,"logo.svg","Blinder")
-logo(LIGHT,"logo-dark.svg","Blinder")
+logo(INK,"logo.svg","Vieta")
+logo(LIGHT,"logo-dark.svg","Vieta")
 # mark: bar alone, chunkier proportion for small sizes, same tilt and end-cut angle
 k=math.tan(math.radians(6)); h=20; cut=h*10/42
 def y(x,off): return 32-(x-32)*k+off
 pts=[(8,y(8,-h/2)),(60,y(60,-h/2)),(60-cut,y(60-cut,h/2)),(8-cut,y(8-cut,h/2))]
 cx=sum(p[0] for p in pts)/4; dx=32-cx
 pts=[(px+dx,py) for px,py in pts]
-open(OUT+"mark.svg","w").write(f'''{HDR} viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Blinder">
- <title>Blinder</title>
+open(OUT+"mark.svg","w").write(f'''{HDR} viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Vieta">
+ <title>Vieta</title>
  <polygon fill="{RED}" points="{" ".join(f"{F(px)},{F(py)}" for px,py in pts)}"/>
 </svg>
 ''')
-# wordmark: emblem + "blinder" in Poppins Bold, converted to paths
+# wordmark: emblem + "vieta" in Poppins Bold, converted to paths
 font=TTFont("/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf")
 gs=font.getGlyphSet(); cmap=font.getBestCmap(); upm=font["head"].unitsPerEm
 def text_path(txt, size, x0, base, track=0):
@@ -84,17 +84,17 @@ def wordmark(ink, name):
     # emblem occupies 512 box scaled to 300 tall; visual box of emblem ~ x82..430, y42..478
     S=300/512
     ex=-82*S+0; 
-    d,b=text_path("blinder",200,0,0,-4)
+    d,b=text_path("vieta",200,0,0,-4)
     tw=b[2]-b[0]; th=b[3]-b[1]
     W_emb=(430-82)*S; gap=36
     H=300; base=H/2+ (-(b[1]+b[3])/2)   # centre text vertically
     tx=W_emb+gap-b[0]
     W=W_emb+gap+tw+8
-    d,_=text_path("blinder",200,tx,base,-4)
-    s=f'''{HDR} viewBox="0 0 {F(W)} {H}" width="{round(W)}" height="{H}" role="img" aria-label="Blinder">
- <title>Blinder</title>
+    d,_=text_path("vieta",200,tx,base,-4)
+    s=f'''{HDR} viewBox="0 0 {F(W)} {H}" width="{round(W)}" height="{H}" role="img" aria-label="Vieta">
+ <title>Vieta</title>
  <g transform="translate({F(ex)} 0) scale({S:.5f})">
- {emblem(ink,"blinder-wm-carve")}
+ {emblem(ink,"vieta-wm-carve")}
  </g>
  <path fill="{ink}" d="{d}"/>
 </svg>
