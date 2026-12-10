@@ -1,4 +1,4 @@
-// Renders the SVGs in this folder to PNGs and builds preview.png.
+// Renders the SVGs in this folder to PNGs and builds preview.png (mark + wordmark; the bust is shelved for now).
 // Run after build.py:  node assets/logo/render.mjs   (needs Playwright with Chromium)
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -35,9 +35,8 @@ await render("mark.svg", "mark-16.png", 16, 16);
 await render("wordmark.svg", "wordmark.png", Math.round(512 * wordmarkRatio), 512);
 await render("wordmark-dark.svg", "wordmark-dark.png", Math.round(512 * wordmarkRatio), 512);
 
-const row = (bg, logo, word, label) => `
+const row = (bg, word, label) => `
   <div style="background:${bg};display:flex;align-items:center;gap:72px;padding:48px 96px;height:284px">
-    <div style="width:240px;height:240px">${svg(logo).replace("<svg", '<svg width="240" height="240"')}</div>
     <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
       <div style="display:flex;align-items:flex-end;gap:14px">
         ${svg("mark.svg").replace("<svg", '<svg width="96" height="96"')}
@@ -48,8 +47,8 @@ const row = (bg, logo, word, label) => `
     </div>
     <div style="height:130px">${svg(word).replace("<svg", '<svg height="130"')}</div>
   </div>`;
-await page.setViewportSize({ width: 1400, height: 760 });
-await page.setContent(`<html><body style="margin:0">${row("#fff", "logo.svg", "wordmark.svg", "#777")}${row("#111", "logo-dark.svg", "wordmark-dark.svg", "#999")}</body></html>`);
+await page.setViewportSize({ width: 1000, height: 760 });
+await page.setContent(`<html><body style="margin:0">${row("#fff", "wordmark.svg", "#777")}${row("#111", "wordmark-dark.svg", "#999")}</body></html>`);
 await page.screenshot({ path: join(dir, "preview.png") });
 
 await browser.close();

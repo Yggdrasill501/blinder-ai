@@ -2,6 +2,10 @@
 
 Why Vieta looks the way it does. Newest first; change a decision by adding a dated entry, not by rewriting history.
 
+## 2026-12-10: Logo: the red bar alone, for now
+
+The mark is just the red bar: tilted 6°, both ends cut parallel, `#E10600`. The wordmark is the bar next to "vieta" (Poppins Bold, as paths). The classical bust with the bar across its eyes stays in `assets/logo/logo*.svg` but is shelved for now. `assets/logo/build.py` generates the SVGs, `render.mjs` the PNGs and `preview.png`.
+
 ## 2026-12-10: Renamed to Vieta
 
 The project was called Blinder. Web checks during naming (not trademark searches) turned up clashes: blinder.ai belongs to Blinder, an AI security / IP-protection company for law firms (out of stealth 2024), and there is an open-source `blinder` proxy on GitHub. The obvious privacy words were no better: Veil (VEIL.AI anonymises health data; helloveil.com tokenises text before LLMs), Blindfold (an open-source PII SDK for LLMs), Redact/Redacta (a drop-in PII-scrubbing proxy). The PII-proxy space is crowded, so the name had to be ownable and carry a story.

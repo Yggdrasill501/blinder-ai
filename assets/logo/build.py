@@ -80,22 +80,27 @@ def text_path(txt, size, x0, base, track=0):
         gs[g].draw(TransformPen(bp,(sc,0,0,-sc,x,base)))
         x+=gs[g].width*sc+track
     return pen.getCommands(), bp.bounds
+def bar_points(x0, cy, length, h, tilt=6):
+    """The bar: tilted `tilt` degrees, both ends cut parallel (same proportions as the mark)."""
+    k=math.tan(math.radians(tilt)); cut=h*10/42
+    yy=lambda x,off: cy-(x-(x0+length/2))*k+off
+    return [(x0+cut,yy(x0+cut,-h/2)),(x0+length+cut,yy(x0+length+cut,-h/2)),(x0+length,yy(x0+length,h/2)),(x0,yy(x0,h/2))]
 def wordmark(ink, name):
-    # emblem occupies 512 box scaled to 300 tall; visual box of emblem ~ x82..430, y42..478
-    S=300/512
-    ex=-82*S+0; 
+    # Bar (the mark) to the left of "vieta"; the bust stays in logo*.svg for later use.
     d,b=text_path("vieta",200,0,0,-4)
-    tw=b[2]-b[0]; th=b[3]-b[1]
-    W_emb=(430-82)*S; gap=36
-    H=300; base=H/2+ (-(b[1]+b[3])/2)   # centre text vertically
-    tx=W_emb+gap-b[0]
-    W=W_emb+gap+tw+8
+    th=b[3]-b[1]; H=round(th*1.5)
+    base=H/2-(b[1]+b[3])/2
+    xh=gs[cmap[ord("x")]]; xb=BoundsPen(gs); xh.draw(TransformPen(xb,(200/upm,0,0,-200/upm,0,base)))
+    cy=(xb.bounds[1]+xb.bounds[3])/2          # bar centred on the x-height
+    h=(xb.bounds[3]-xb.bounds[1])*0.42; length=h*3.4
+    pts=bar_points(8,cy,length,h)
+    xmax=max(x for x,_ in pts); gap=h*0.75
+    tx=xmax+gap-b[0]
     d,_=text_path("vieta",200,tx,base,-4)
+    W=xmax+gap+(b[2]-b[0])+8
     s=f'''{HDR} viewBox="0 0 {F(W)} {H}" width="{round(W)}" height="{H}" role="img" aria-label="Vieta">
  <title>Vieta</title>
- <g transform="translate({F(ex)} 0) scale({S:.5f})">
- {emblem(ink,"vieta-wm-carve")}
- </g>
+ <polygon fill="{RED}" points="{" ".join(f"{F(px)},{F(py)}" for px,py in pts)}"/>
  <path fill="{ink}" d="{d}"/>
 </svg>
 '''
