@@ -1,0 +1,57 @@
+{
+  "name": "blinder-ai",
+  "version": "0.1.0",
+  "description": "Let AI agents work on your data without seeing who it is about. Swaps personal data for stable tokens before any model sees it and puts it back afterwards.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Yggdrasill501/blinder.git"
+  },
+  "keywords": [
+    "pii",
+    "anonymization",
+    "pseudonymization",
+    "privacy",
+    "llm",
+    "mcp",
+    "agents",
+    "openai-proxy",
+    "gdpr"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "bin": {
+    "blinder": "dist/cli.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && chmod +x dist/cli.js",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test --test-reporter=spec 'test/**/*.test.ts'",
+    "dev": "tsx src/cli.ts serve",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}

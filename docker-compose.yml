@@ -1,0 +1,35 @@
+# Blinder with the GLiNER detector, all on your machine.
+#   docker compose up
+# Then point your OpenAI client at http://localhost:8787/v1 (see README).
+services:
+  blinder:
+    build: .
+    ports:
+      - "127.0.0.1:8787:8787"
+    environment:
+      BLINDER_DETECTORS: regex,gliner
+      BLINDER_GLINER_URL: http://gliner:8001
+      BLINDER_UPSTREAM_URL: ${BLINDER_UPSTREAM_URL:-https://api.openai.com/v1}
+      BLINDER_API_KEY: ${BLINDER_API_KEY:-}
+      BLINDER_REVEAL_KEY: ${BLINDER_REVEAL_KEY:-}
+      # For a local LLM detector as well (Ollama on the host):
+      # BLINDER_DETECTORS: regex,gliner,llm
+      # BLINDER_LLM_BASE_URL: http://host.docker.internal:11434/v1
+      # BLINDER_LLM_MODEL: qwen2.5:7b
+    volumes:
+      - vault:/data
+    depends_on:
+      gliner:
+        condition: service_healthy
+
+  gliner:
+    build: ./detector-gliner
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if b'true' in urllib.request.urlopen('http://localhost:8001/healthz').read() else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+volumes:
+  vault:
