@@ -27,8 +27,8 @@ Blinder ships as one self-contained binary (built with [Bun](https://bun.sh)); n
 | Install | Command |
 | --- | --- |
 | Homebrew | `brew install yggdrasill501/blinder/blinder` |
-| Docker | `docker run -p 8787:8787 -v blinder:/data ghcr.io/yggdrasill501/blinder` |
-| Binary | Download from [Releases](https://github.com/Yggdrasill501/blinder/releases) (macOS, Linux, Windows) |
+| Docker | `docker run -p 8787:8787 -v blinder:/data ghcr.io/yggdrasill501/blinder-ai` |
+| Binary | Download from [Releases](https://github.com/Yggdrasill501/blinder-ai/releases) (macOS, Linux, Windows) |
 | npm (library, MCP) | `npm install blinder-ai` · `npx blinder-ai mcp` |
 | From source | `bun install && bun run compile` → `dist/bin/blinder` |
 

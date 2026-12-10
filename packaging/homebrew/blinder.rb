@@ -3,11 +3,11 @@
 # Users install with: brew install yggdrasill501/blinder/blinder
 class Blinder < Formula
   desc "Let AI agents work on your data without seeing who it is about"
-  homepage "https://github.com/Yggdrasill501/blinder"
+  homepage "https://github.com/Yggdrasill501/blinder-ai"
   version "0.1.0"
   license "Apache-2.0"
 
-  base = "https://github.com/Yggdrasill501/blinder/releases/download/v#{version}"
+  base = "https://github.com/Yggdrasill501/blinder-ai/releases/download/v#{version}"
 
   on_macos do
     on_arm do

@@ -9,7 +9,7 @@ All four channels, all fed by one tag push (`.github/workflows/release.yml`):
 | Channel | What ships | Who it's for | Status |
 | --- | --- | --- | --- |
 | **GitHub Releases** | Compiled binaries for macOS (arm64, x64), Linux (x64, arm64), Windows (x64) + `SHA256SUMS` | Everyone; Homebrew installs from these | Workflow ready, needs first tag |
-| **GitHub Packages (ghcr.io)** | Docker image `ghcr.io/yggdrasill501/blinder`, amd64 + arm64, binary on Debian slim | Servers, `docker compose`, the headline install for the proxy | Workflow ready, needs first tag |
+| **GitHub Packages (ghcr.io)** | Docker image `ghcr.io/yggdrasill501/blinder-ai`, amd64 + arm64, binary on Debian slim | Servers, `docker compose`, the headline install for the proxy | Workflow ready, needs first tag |
 | **Homebrew** | Own tap `Yggdrasill501/homebrew-blinder`, formula in `packaging/homebrew/blinder.rb` | Mac and Linux CLI users, MCP config with a plain `blinder` command | Needs the tap repo; checksums copied per release (automate later) |
 | **npm** | `blinder-ai`: the TypeScript library + `npx blinder-ai mcp` | TS/JS developers; MCP clients that expect `npx` | Gated by repo variable `PUBLISH_NPM=true` and secret `NPM_TOKEN` |
 
