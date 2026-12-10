@@ -80,6 +80,7 @@ def text_path(txt, size, x0, base, track=0):
         gs[g].draw(TransformPen(bp,(sc,0,0,-sc,x,base)))
         x+=gs[g].width*sc+track
     return pen.getCommands(), bp.bounds
+GLITCH_PAD=12
 def bar_points(x0, cy, length, h, tilt=6):
     """The bar: tilted `tilt` degrees, both ends cut parallel (same proportions as the mark)."""
     k=math.tan(math.radians(tilt)); cut=h*10/42
@@ -96,12 +97,27 @@ def wordmark(ink, name):
     pts=bar_points(8,cy,length,h)
     xmax=max(x for x,_ in pts); gap=h*0.75
     tx=xmax+gap-b[0]
-    d,_=text_path("vieta",200,tx,base,-4)
-    W=xmax+gap+(b[2]-b[0])+8
+    d,tb=text_path("vieta",200,tx,base,-4)
+    W=xmax+gap+(b[2]-b[0])+8+GLITCH_PAD
+    # Vaporwave glitch, kept subtle: a red ghost offset behind the letters (chromatic split)
+    # and two thin horizontal slices of the letters shifted sideways. Slices overlap the rest by
+    # 0.8 units so no anti-aliasing seam shows.
+    top,bot=tb[1],tb[3]; th=bot-top
+    bands=[(top+th*0.46,th*0.05,7),(top+th*0.74,th*0.03,-5)]   # (y, height, x-shift)
+    outside=f'<path clip-rule="evenodd" d="M0 0H{F(W)}V{H}H0Z' + "".join(
+        f'M0 {F(y)}H{F(W)}V{F(y+h)}H0Z' for y,h,_ in bands) + '"/>'
+    slices="".join(
+        f'<g clip-path="url(#{name[:-4]}-band{i})"><path transform="translate({dx} 0)" fill="{ink}" d="{d}"/></g>'
+        for i,(_,_,dx) in enumerate(bands))
+    defs="".join(f'<clipPath id="{name[:-4]}-band{i}"><rect x="0" y="{F(y-0.8)}" width="{F(W)}" height="{F(h+1.6)}"/></clipPath>'
+        for i,(y,h,_) in enumerate(bands))
     s=f'''{HDR} viewBox="0 0 {F(W)} {H}" width="{round(W)}" height="{H}" role="img" aria-label="Vieta">
  <title>Vieta</title>
+ <defs><clipPath id="{name[:-4]}-rest">{outside}</clipPath>{defs}</defs>
  <polygon fill="{RED}" points="{" ".join(f"{F(px)},{F(py)}" for px,py in pts)}"/>
- <path fill="{ink}" d="{d}"/>
+ <path transform="translate(-4.5 1.5)" fill="{RED}" d="{d}"/>
+ <g clip-path="url(#{name[:-4]}-rest)"><path fill="{ink}" d="{d}"/></g>
+ {slices}
 </svg>
 '''
     open(OUT+name,"w").write(s)
